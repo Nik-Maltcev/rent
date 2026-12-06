@@ -1,0 +1,55 @@
+<article class="post-card"
+  data-city="{{ post.city }}"
+  data-seller="{{ post.seller_type }}"
+  data-term="{{ post.rent_term }}"
+  data-text="{{ post.text }} {{ post.city }} {{ post.author_username }}">
+  <div>
+    <div class="post-top">
+      <div class="post-author">
+        <div class="avatar-dot">{{ post.author_username[0]|upper }}</div>
+        <div style="min-width:0;">
+          <div class="author-name">{{ post.author_name }}</div>
+          <div class="author-handle">@{{ post.author_username }}</div>
+        </div>
+      </div>
+      {% if post.is_seeker %}
+        <span class="badge badge-seeker">ИЩЕТ ЖИЛЬЁ</span>
+      {% elif post.seller_type == 'owner' %}
+        <span class="badge badge-owner">СОБСТВЕННИК · 0%</span>
+      {% elif post.seller_type == 'agent' %}
+        <span class="badge">АГЕНТ</span>
+      {% else %}
+        <span class="badge">THREADS POST</span>
+      {% endif %}
+    </div>
+
+    <div class="post-price-row" style="margin-top:14px;">
+      <div class="post-price">{{ post.price_display }}</div>
+      <div class="post-meta-city">
+        {{ post.city if post.city != 'Без гео (общий)' else 'РФ / СНГ' }} · {{ post.housing_type }}
+      </div>
+    </div>
+
+    <p class="post-text" style="margin-top:12px;">{{ post.text }}</p>
+  </div>
+
+  <div>
+    <div class="post-tags" style="margin-bottom:12px;">
+      <span class="tag-mini">{{ post.rent_term }}</span>
+      {% for t in post.tag_labels %}
+        <span class="tag-mini">{{ t }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="post-foot">
+      <div class="post-telemetry">
+        <span>♥ {{ post.likes }}</span>
+        <span>💬 {{ post.replies }}</span>
+        <span>{{ post.time_ago }}</span>
+      </div>
+      <a class="post-link" href="{{ post.url }}" target="_blank" rel="noopener noreferrer">
+        THREADS ↗
+      </a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% set active_nav = 'seo' %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+
+{% block head_extra %}
+<link rel="canonical" href="{{ canonical_url }}" />
+<meta property="og:title" content="{{ page.title }}" />
+<meta property="og:description" content="{{ page.description }}" />
+<meta property="og:type" content="website" />
+<script type="application/ld+json">{{ json_ld | safe }}</script>
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Хлебные крошки">
+  <a href="/">HOME</a>
+  <span>/</span>
+  <a href="/directory?city={{ page.city|urlencode }}">{{ page.city if page.city != 'Без гео (общий)' else 'ВСЯ РФ' }}</a>
+  <span>/</span>
+  <a href="/directory?intent={{ page.intent|urlencode }}">{{ page.intent }}</a>
+  <span>/</span>
+  <span style="color:var(--text);">{{ page.h1 }}</span>
+</nav>
+
+<section class="hero-grid" style="margin-top:16px;">
+  <div class="widget hero-main">
+    <div>
+      <span class="eyebrow">
+        <span class="live-dot"></span>
+        {{ page.city if page.city != 'Без гео (общий)' else 'РФ И СНГ' }} · {{ page.housing_type|upper }} · {{ page.rent_term|upper if page.rent_term != 'Не указан' else 'ВСЕ СРОКИ' }}
+      </span>
+      <h1 class="hero-title-sans">{{ page.h1 }}</h1>
+      <p class="hero-desc">{{ page.description }}</p>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <button class="btn btn-red" type="button" data-open-alert data-query="{{ page.h1 }}">
+        ПОДПИСАТЬСЯ НА НОВЫЕ ПОСТЫ В TG
+      </button>
+      <a href="#feed" class="btn">К ОБЪЯВЛЕНИЯМ ({{ matched_listings|length }}) ↓</a>
+      <span class="tag-mini">ОБЪЕДИНЕНО КЛЮЧЕЙ: {{ page.merged_count }}</span>
+      <span class="tag-mini">!WORDSTAT: {{ "{:,}".format(page.cluster_exact_ws).replace(",", " ") }}/МЕС</span>
+    </div>
+  </div>
+
+  <div class="stats-bento">
+    <div class="stat-tile accent">
+      <span class="stat-label">НАЙДЕНО ПОСТОВ</span>
+      <div>
+        <div class="stat-num">{{ matched_listings|length }}</div>
+        <div class="font-mono" style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+          {% if is_fallback_feed %}показана общая лента РФ{% else %}точное совпадение по фильтру{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">СРЕДНЯЯ ЦЕНА</span>
+      <div>
+        <div class="stat-num">{{ avg_price_display }}</div>
+        <div class="font-mono" style="font-size:11px;color:var(--text-muted);margin-top:6px;">по постам в ленте</div>
+      </div>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">ДОЛЯ СОБСТВЕННИКОВ</span>
+      <div>
+        <div class="stat-num">{{ owner_share_pct }}%</div>
+        <div class="font-mono" style="font-size:11px;color:var(--text-muted);margin-top:6px;">без комиссий риэлторов</div>
+      </div>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">СВЕЖЕСТЬ БАЗЫ</span>
+      <div>
+        <div class="stat-num">LIVE</div>
+        <div class="font-mono" style="font-size:11px;color:var(--text-muted);margin-top:6px;">обновление каждые 3 часа</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Listings Feed matched to this SEO page -->
+<section id="feed">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">THREADS FEED // {{ page.city|upper }}</span>
+      <h2 class="section-title">
+        {% if page.intent == 'Сдать жилье (предложение)' %}
+          ЗАПРОСЫ АРЕНДАТОРОВ ИЗ THREADS
+        {% elif is_fallback_feed %}
+          СВЕЖИЕ ПОСТЫ ИЗ THREADS ПО РФ (ПО {{ page.city|upper }} ЖДЁМ НОВЫЕ)
+        {% else %}
+          АКТУАЛЬНЫЕ ОБЪЯВЛЕНИЯ {{ page.city_prep|upper }}
+        {% endif %}
+      </h2>
+    </div>
+    <button class="btn btn-ghost" type="button" data-open-alert data-query="{{ page.h1 }}">
+      Уведомить при новом посте ↗
+    </button>
+  </div>
+
+  <div class="listings-grid">
+    {% for post in matched_listings %}
+      {% include "_post_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Intent-aware Structured Block + FAQ -->
+<section class="two-col">
+  <div class="widget">
+    <span class="eyebrow">PROTOCOL // {{ page.intent|upper }}</span>
+    {% if page.intent == 'Сервисы и агрегаторы' %}
+      <h2 class="section-title" style="margin-top:8px;">THREADS VS КЛАССИЧЕСКИЕ АГРЕГАТОРЫ</h2>
+      <p style="color:var(--text-muted);font-size:14px;margin:8px 0 0;">
+        Почему всё больше арендаторов ищут жильё {{ page.city_prep }} через посты в Threads вместо массовых досок:
+      </p>
+      <table class="os-table">
+        <thead>
+          <tr>
+            <th>Параметр</th>
+            <th>Авито / Циан</th>
+            <th style="color:var(--red);">RENT.THREADS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Комиссия агенту</td><td>50–100%</td><td><strong>0% напрямую</strong></td></tr>
+          <tr><td>Фейки и «приманки»</td><td>Высокий риск</td><td>Живой профиль автора</td></tr>
+          <tr><td>Гибкие условия</td><td>Редко</td><td>Животные / разбивка залога</td></tr>
+          <tr><td>Скорость ответа</td><td>Очередь звонков</td><td>Прямой директ / коммент</td></tr>
+        </tbody>
+      </table>
+    {% elif page.intent in ('Гайды: как снять / документы', 'Риски и проверки (мошенники)') %}
+      <h2 class="section-title" style="margin-top:8px;">ЧЕК-ЛИСТ БЕЗОПАСНОЙ АРЕНДЫ</h2>
+      <ul class="check-list">
+        <li><span class="step-num">01</span><span>Сверьте паспорт арендодателя и свежую выписку ЕГРН (проверьте, что перед вами именно собственник, а не субарендатор).</span></li>
+        <li><span class="step-num">02</span><span>Никогда не переводите предоплату «за бронь просмотра» до личного осмотра квартиры и документов.</span></li>
+        <li><span class="step-num">03</span><span>Зафиксируйте в договоре найма показания счётчиков, опись мебели, условия возврата залога и срок предупреждения о выезде.</span></li>
+        <li><span class="step-num">04</span><span>Изучите профиль автора в Threads: история публикаций и живые фото — сильный антифрод-индикатор.</span></li>
+      </ul>
+    {% else %}
+      <h2 class="section-title" style="margin-top:8px;">КАК БЫСТРЕЕ СНЯТЬ {{ page.city_prep|upper }}</h2>
+      <ul class="check-list">
+        <li><span class="step-num">01</span><span><strong>Пишите в первые 30 минут:</strong> хорошие квартиры от собственников в Threads забирают за 1–2 часа. Включите TG-алерты выше.</span></li>
+        <li><span class="step-num">02</span><span><strong>Короткая визитка в директ:</strong> кто вы, на какой срок, есть ли питомцы и когда готовы посмотреть — это сразу выделяет вас среди 20 откликов.</span></li>
+        <li><span class="step-num">03</span><span><strong>Уточняйте условия напрямую:</strong> собственники в соцсетях часто готовы разбить залог на 2 месяца и пустить с животными.</span></li>
+      </ul>
+    {% endif %}
+  </div>
+
+  <div class="widget">
+    <span class="eyebrow">FAQ // ЧАСТЫЕ ВОПРОСЫ</span>
+    <h2 class="section-title" style="margin-top:8px;">ВОПРОСЫ И ОТВЕТЫ</h2>
+    <div style="margin-top:10px;">
+      {% for item in faqs %}
+        <details class="faq-item" {% if loop.first %}open{% endif %}>
+          <summary class="faq-q">{{ item.q }}</summary>
+          <p class="faq-a">{{ item.a }}</p>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- LSI Keywords (merged cluster queries) -->
+{% if page.lsi_keywords %}
+<section class="widget widget-dashed" style="margin-top:24px;">
+  <span class="eyebrow">SEMANTIC CLUSTER // {{ page.merged_count }} ЗАПРОСОВ В ЭТОЙ СТРАНИЦЕ</span>
+  <div class="post-tags" style="margin-top:14px;">
+    {% for kw in page.lsi_keywords %}
+      <span class="tag-mini">{{ kw.query }}{% if kw.exact %} · {{ kw.exact }}{% endif %}</span>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Related SEO Pages (Internal Linking) -->
+{% if related_pages %}
+<section>
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">INTERNAL GRAPH // ПОХОЖИЕ ПОДБОРКИ</span>
+      <h2 class="section-title">СМОТРИТЕ ТАКЖЕ</h2>
+    </div>
+    <a href="/directory?city={{ page.city|urlencode }}" class="btn">ВСЕ ПОДБОРКИ ГОРОДА →</a>
+  </div>
+
+  <div class="seo-grid">
+    {% for rp in related_pages %}
+      <a href="/p/{{ rp.slug }}" class="seo-card">
+        <div class="seo-card-title">{{ rp.h1 }}</div>
+        <div class="seo-card-meta">
+          <span>{{ rp.city if rp.city != 'Без гео (общий)' else 'РФ' }} · {{ rp.housing_type }}</span>
+          <span>!WS {{ "{:,}".format(rp.cluster_exact_ws).replace(",", " ") }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

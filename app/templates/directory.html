@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set active_nav = 'directory' %}
+
+{% block title %}SEO Каталог — 1 500 посадочных страниц аренды | RENT.THREADS{% endblock %}
+
+{% block content %}
+<section class="widget" style="margin-top:24px;">
+  <span class="eyebrow"><span class="live-dot"></span> PROGRAMMATIC SEO MATRIX</span>
+  <h1 class="hero-title" style="margin:10px 0 12px;">КАТАЛОГ SEO-СТРАНИЦ</h1>
+  <p class="hero-desc" style="margin-bottom:18px;">
+    Из <strong>36 308</strong> исходных ключей собрано <strong>{{ total_all }}</strong> чистых кластеров без дублей и каннибализации.
+    Отфильтруйте по городу, интенту или фразе — каждая карточка открывает готовую SSR-страницу с JSON-LD и лентой Threads.
+  </p>
+
+  <form method="get" action="/directory" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <input class="input-os" type="search" name="q" value="{{ q }}" placeholder="Поиск по запросу или URL (например: без залога, спб, студия)..." />
+    <select class="input-os" name="city" style="flex:0 1 210px;">
+      <option value="">Все города (60+)</option>
+      {% for c, cnt in cities %}
+        <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }} ({{ cnt }})</option>
+      {% endfor %}
+    </select>
+    <select class="input-os" name="intent" style="flex:0 1 260px;">
+      <option value="">Все интенты</option>
+      {% for it, cnt in intents %}
+        <option value="{{ it }}" {% if it == selected_intent %}selected{% endif %}>{{ it }} ({{ cnt }})</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-red" type="submit">НАЙТИ</button>
+    {% if q or selected_city or selected_intent %}
+      <a href="/directory" class="btn btn-ghost">СБРОСИТЬ</a>
+    {% endif %}
+  </form>
+</section>
+
+<div class="section-head">
+  <div>
+    <span class="eyebrow">RESULTS</span>
+    <h2 class="section-title">НАЙДЕНО СТРАНИЦ: {{ total_filtered }}</h2>
+  </div>
+  <span class="font-mono" style="font-size:12px;color:var(--text-muted);">Страница {{ page_num }} из {{ total_pages_num }}</span>
+</div>
+
+<div class="seo-grid">
+  {% for sp in pages %}
+    <a href="/p/{{ sp.slug }}" class="seo-card">
+      <div>
+        <div class="font-mono" style="font-size:10px;color:var(--red);margin-bottom:6px;">
+          /p/{{ sp.slug }}
+        </div>
+        <div class="seo-card-title">{{ sp.h1 }}</div>
+      </div>
+      <div class="seo-card-meta">
+        <span>{{ sp.city if sp.city != 'Без гео (общий)' else 'РФ' }} · +{{ sp.merged_count }} ключей</span>
+        <span>!WS {{ "{:,}".format(sp.cluster_exact_ws).replace(",", " ") }}</span>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+{% if total_pages_num > 1 %}
+<div style="display:flex;justify-content:center;gap:10px;margin-top:28px;flex-wrap:wrap;">
+  {% if page_num > 1 %}
+    <a class="btn" href="/directory?q={{ q|urlencode }}&city={{ selected_city|urlencode }}&intent={{ selected_intent|urlencode }}&page={{ page_num - 1 }}">← НАЗАД</a>
+  {% endif %}
+  <span class="btn btn-ghost" style="pointer-events:none;">{{ page_num }} / {{ total_pages_num }}</span>
+  {% if page_num < total_pages_num %}
+    <a class="btn" href="/directory?q={{ q|urlencode }}&city={{ selected_city|urlencode }}&intent={{ selected_intent|urlencode }}&page={{ page_num + 1 }}">ДАЛЕЕ →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

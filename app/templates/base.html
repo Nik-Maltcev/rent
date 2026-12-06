@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RENT.THREADS // Реальные квартиры от собственников из Threads{% endblock %}</title>
+  <meta name="description" content="{% block description %}Минималистичный радар реальных объявлений аренды квартир из Threads. Прямые контакты собственников без комиссий и фейков.{% endblock %}" />
+  {% block head_extra %}{% endblock %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">RENT.THREADS</span>
+        <span class="brand-sub">OS 1.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="/" class="nav-link {% if active_nav == 'home' %}active{% endif %}">LIVE ЛЕНТА</a>
+        <a href="/directory" class="nav-link {% if active_nav == 'directory' %}active{% endif %}">SEO КАТАЛОГ (1 500)</a>
+        <a href="/p/snyat-kvartiru-v-moskve" class="nav-link">МОСКВА</a>
+        <a href="/p/snyat-spb-kvartiru" class="nav-link">СПБ</a>
+        <a href="/p/snyat-kvartiru-posutochno-kazan" class="nav-link">КАЗАНЬ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="pro-status-pill font-mono" id="proStatusBadge" style="display:none;">● PRO АКТИВЕН</span>
+        <button class="theme-toggle" id="themeToggle" type="button" title="Переключить тему Light / Dark" aria-label="Переключить тему"></button>
+        <button class="btn btn-red" type="button" data-open-pro>
+          PRO · 290 ₽
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="font-dot" style="color:var(--text);font-size:15px;">RENT.THREADS</span>
+        <span style="margin-left:10px;">// Радар живых объявлений аренды из соцсетей</span>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="/directory">Каталог 1 500 SEO-страниц</a>
+        <a href="/sitemap.xml">sitemap.xml</a>
+        <a href="/api/listings">JSON API</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Telegram Radar Alert Modal -->
+  <div class="modal-backdrop" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="alertModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="eyebrow"><span class="live-dot"></span> TELEGRAM RADAR</span>
+        <button class="btn btn-ghost" id="closeAlertModal" type="button" style="padding:4px 10px;">✕</button>
+      </div>
+      <h3 class="font-dot" id="alertModalTitle" style="font-size:24px;margin:14px 0 8px;">МГНОВЕННЫЕ АЛЕРТЫ</h3>
+      <p style="color:var(--text-muted);font-size:14px;margin:0 0 14px;">
+        Пришлём новый пост из Threads через 15 минут после публикации, пока квартиру не забрали.
+      </p>
+      <div class="tag-mini" style="margin-bottom:14px;display:inline-block;">
+        ФИЛЬТР: <strong id="alertModalQuery" style="color:var(--text);">Все города РФ</strong>
+      </div>
+      <form id="alertForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input class="input-os" type="text" name="tg" placeholder="@ваш_telegram" required />
+        <button class="btn btn-red" type="submit" style="width:100%;padding:12px;">ПОДКЛЮЧИТЬ РАДАР →</button>
+      </form>
+      <p id="alertStatus" class="font-mono" style="font-size:12px;color:var(--text);margin:12px 0 0;"></p>
+    </div>
+  </div>
+
+  <!-- PRO Paywall Modal -->
+  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="eyebrow"><span class="live-dot"></span> RENT.THREADS // PRO ACCESS</span>
+        <button class="btn btn-ghost" id="closeProModal" type="button" style="padding:4px 10px;">✕</button>
+      </div>
+      <h3 class="font-dot" id="proModalTitle" style="font-size:26px;margin:12px 0 6px;">БЕЗЛИМИТНЫЙ ДОСТУП</h3>
+      <p style="color:var(--text-muted);font-size:14px;margin:0 0 16px;">
+        Бесплатно открыты первые <strong>20 объявлений</strong>. С PRO-доступом открываются вся база по всем городам и мгновенные уведомления в Telegram.
+      </p>
+
+      <div class="plan-grid">
+        <label class="plan-card active" data-plan="week">
+          <input type="radio" name="pro_plan" value="week" checked hidden />
+          <div class="font-mono" style="font-size:11px;color:var(--red);">НА ВРЕМЯ ПОИСКА</div>
+          <div class="font-dot" style="font-size:28px;margin:6px 0 2px;">290 ₽</div>
+          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">7 дней · все города</div>
+        </label>
+        <label class="plan-card" data-plan="month">
+          <input type="radio" name="pro_plan" value="month" hidden />
+          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">ВЫГОДНЕЕ</div>
+          <div class="font-dot" style="font-size:28px;margin:6px 0 2px;">490 ₽</div>
+          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">30 дней · + TG-алерты</div>
+        </label>
+      </div>
+
+      <ul class="check-list" style="margin:14px 0 18px;">
+        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">01</span><span>Снимает лимит 20 объявлений по Москве, СПб, Казани, Краснодару и ещё 55+ городам</span></li>
+        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">02</span><span>Прямые ссылки на посты и профили собственников в Threads без комиссий</span></li>
+        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">03</span><span>Мгновенные Telegram-уведомления о новых квартирах по твоему фильтру</span></li>
+      </ul>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-red" id="activateProDemo" type="button" style="flex:1;padding:13px;">
+          ОТКРЫТЬ ВСЕ ОБЪЯВЛЕНИЯ (ДЕМО PRO) →
+        </button>
+      </div>
+      <p id="proDemoNote" class="font-mono" style="font-size:11px;color:var(--text-muted);margin:10px 0 0;text-align:center;">
+        Режим прототипа: кнопка сразу разблокирует скрытые карточки для проверки UX
+      </p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
