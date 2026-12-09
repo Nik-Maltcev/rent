@@ -61,11 +61,11 @@
     if (proStatusBadge) proStatusBadge.style.display = isPro ? "inline-flex" : "none";
     if (quotaPlanLabel) quotaPlanLabel.textContent = isPro ? "PRO (БЕЗЛИМИТ)" : "FREE";
     if (isPro) {
-      if (quotaCounterText) quotaCounterText.textContent = "ВСЕ ОБЪЯВЛЕНИЯ ОТКРЫТЫ";
+      if (quotaCounterText) quotaCounterText.textContent = "ВСЕ ЛИДЫ ОТКРЫТЫ";
       if (quotaBarFill) quotaBarFill.style.width = "100%";
       if (activateProBtn) activateProBtn.textContent = "ВЕРНУТЬСЯ В FREE-РЕЖИМ (ЛИМИТ 20)";
     } else {
-      if (activateProBtn) activateProBtn.textContent = "ОТКРЫТЬ ВСЕ ОБЪЯВЛЕНИЯ (ДЕМО PRO) →";
+      if (activateProBtn) activateProBtn.textContent = "ОТКРЫТЬ ВСЕ ЛИДЫ (ДЕМО PRO) →";
     }
   }
 

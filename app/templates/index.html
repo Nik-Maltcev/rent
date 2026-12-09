@@ -2,20 +2,21 @@
 {% set active_nav = 'home' %}
 
 {% block content %}
-<!-- Compact Nothing OS Hero + City Selector -->
+<!-- Nothing OS Light B2B Lead Radar Hero + City Selector -->
 <section class="widget hero-compact" style="margin-top:24px;">
   <div class="hero-compact-top">
     <div>
-      <span class="eyebrow"><span class="live-dot"></span> LIVE // КВАРТИРЫ ИЗ THREADS БЕЗ КОМИССИИ</span>
+      <span class="eyebrow"><span class="live-dot"></span> LIVE // THREADS ({{ stats.th_leads }}) + VK ({{ stats.vk_leads }}) · ТОЛЬКО РОССИЯ</span>
       <h1 class="hero-title" style="margin:10px 0 8px;font-size:clamp(28px,3.8vw,46px);">
         {% if selected_city %}
-          КВАРТИРЫ: {{ selected_city|upper }}
+          ИЩУТ ЖИЛЬЁ: {{ selected_city|upper }}
         {% else %}
-          РЕАЛЬНЫЕ КВАРТИРЫ ИЗ THREADS
+          ГОРЯЧИЕ КЛИЕНТЫ НА АРЕНДУ ПО РОССИИ
         {% endif %}
       </h1>
-      <p style="color:var(--text-muted);margin:0;max-width:62ch;font-size:15px;">
-        Выбери город и смотри свежие посты собственников напрямую. Первые <strong>{{ free_limit }} объявлений бесплатно</strong> — полный доступ без лимитов от <strong>290 ₽</strong>.
+      <p style="color:var(--text-muted);margin:0;max-width:64ch;font-size:15px;">
+        <strong>LEAD.RENT</strong> в реальном времени собирает заявки «сниму квартиру / ищу комнату» из <strong>Threads и ВКонтакте</strong> для риэлторов и агентств.
+        <strong>{{ stats.agent_leads }} из {{ stats.total_leads }}</strong> открыты агентам · первые <strong>{{ free_limit }} лидов бесплатно</strong>.
       </p>
     </div>
 
@@ -23,44 +24,63 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
         <span class="font-mono" style="font-size:11px;color:var(--text-muted);">ТАРИФ: <strong id="quotaPlanLabel" style="color:var(--text);">FREE</strong></span>
         <span class="font-mono" style="font-size:11px;color:var(--red);" id="quotaCounterText">
-          ОТКРЫТО {{ free_listings|length }} ИЗ {{ listings|length }}
+          ОТКРЫТО {{ free_leads|length }} ИЗ {{ leads|length }}
         </span>
       </div>
       <div class="quota-bar">
-        <div class="quota-bar-fill" id="quotaBarFill" style="width: {{ ((free_listings|length / (listings|length if listings|length > 0 else 1)) * 100)|int }}%;"></div>
+        <div class="quota-bar-fill" id="quotaBarFill" style="width: {{ ((free_leads|length / (leads|length if leads|length > 0 else 1)) * 100)|int }}%;"></div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;">
-        <span class="font-mono" style="font-size:11px;color:var(--text-muted);">Лимит: {{ free_limit }} вариантов</span>
-        <button class="btn btn-red" type="button" data-open-pro style="padding:5px 12px;font-size:11px;">СНЯТЬ ЛИМИТ · 290 ₽</button>
+        <span class="font-mono" style="font-size:11px;color:var(--text-muted);">Лимит: {{ free_limit }} лидов</span>
+        <button class="btn btn-red" type="button" data-open-pro style="padding:5px 12px;font-size:11px;">PRO · 1 990 ₽</button>
       </div>
     </div>
   </div>
 
-  <!-- Prominent City Selector -->
+  <!-- City & Lead Quality Filters -->
   <div class="city-picker-wrap">
     <form method="get" action="/" class="city-picker-form">
       <div class="city-select-box">
-        <span class="font-mono" style="font-size:11px;color:var(--text-muted);padding-left:14px;">ГОРОД:</span>
-        <select name="city" class="city-select" onchange="this.form.submit()" aria-label="Выберите город">
-          <option value="" {% if not selected_city %}selected{% endif %}>Все города ({{ stats.total_listings - 3 }})</option>
+        <span class="font-mono" style="font-size:11px;color:var(--text-muted);padding-left:14px;">ГОРОД РФ:</span>
+        <select name="city" class="city-select" onchange="this.form.submit()" aria-label="Выберите город России">
+          <option value="" {% if not selected_city %}selected{% endif %}>Вся Россия ({{ stats.total_leads }})</option>
           {% for c, cnt in cities_with_counts %}
             <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }} ({{ cnt }})</option>
           {% endfor %}
         </select>
       </div>
 
-      <label class="chip {% if owner_only %}active{% endif %}" style="cursor:pointer;">
-        <input type="checkbox" name="owner_only" value="true" {% if owner_only %}checked{% endif %} onchange="this.form.submit()" hidden />
-        ● ТОЛЬКО СОБСТВЕННИКИ
+      <div class="city-select-box">
+        <span class="font-mono" style="font-size:11px;color:var(--text-muted);padding-left:14px;">ИСТОЧНИК:</span>
+        <select name="source" class="city-select" onchange="this.form.submit()" aria-label="Источник">
+          <option value="" {% if not selected_source %}selected{% endif %}>Все ({{ stats.total_leads }})</option>
+          <option value="vk" {% if selected_source == 'vk' %}selected{% endif %}>VK ({{ stats.vk_leads }})</option>
+          <option value="threads" {% if selected_source == 'threads' %}selected{% endif %}>Threads ({{ stats.th_leads }})</option>
+        </select>
+      </div>
+
+      <label class="chip {% if agent_only %}active{% endif %}" style="cursor:pointer;">
+        <input type="checkbox" name="agent_only" value="true" {% if agent_only %}checked{% endif %} onchange="this.form.submit()" hidden />
+        ✓ ОТКРЫТЫ АГЕНТАМ
       </label>
 
-      <input class="input-os" type="search" id="quickTextSearch" placeholder="Фильтр по метро, цене, животным, без залога..." />
+      <label class="chip {% if budget_only %}active{% endif %}" style="cursor:pointer;">
+        <input type="checkbox" name="budget_only" value="true" {% if budget_only %}checked{% endif %} onchange="this.form.submit()" hidden />
+        ₽ С БЮДЖЕТОМ
+      </label>
+
+      <label class="chip {% if urgent_only %}active{% endif %}" style="cursor:pointer;">
+        <input type="checkbox" name="urgent_only" value="true" {% if urgent_only %}checked{% endif %} onchange="this.form.submit()" hidden />
+        ● СРОЧНО
+      </label>
+
+      <input class="input-os" type="search" id="quickTextSearch" placeholder="Поиск по метро, району, бюджету, животным..." />
     </form>
 
     <div class="city-quick-pills">
-      <a href="/" class="chip {% if not selected_city %}active{% endif %}">ВСЕ ГОРОДА</a>
-      {% for c, cnt in cities_with_counts[:7] %}
-        <a href="/?city={{ c|urlencode }}{% if owner_only %}&owner_only=true{% endif %}" class="chip {% if c == selected_city %}active{% endif %}">
+      <a href="/" class="chip {% if not selected_city %}active{% endif %}">ВСЕ ({{ stats.total_leads }})</a>
+      {% for c, cnt in cities_with_counts[:8] %}
+        <a href="/?city={{ c|urlencode }}{% if agent_only %}&agent_only=true{% endif %}{% if budget_only %}&budget_only=true{% endif %}{% if urgent_only %}&urgent_only=true{% endif %}" class="chip {% if c == selected_city %}active{% endif %}">
           {{ c|upper }} <span style="opacity:0.6;">{{ cnt }}</span>
         </a>
       {% endfor %}
@@ -68,60 +88,60 @@
   </div>
 </section>
 
-<!-- Free Listings (up to 20) -->
+<!-- Free Leads (up to 20) -->
 <section id="live-feed">
   <div class="section-head">
     <div>
-      <span class="eyebrow">ДОСТУПНО БЕСПЛАТНО (ДО {{ free_limit }} ВАРИАНТОВ)</span>
+      <span class="eyebrow">100% ЖИВЫЕ ПОСТЫ ИЗ THREADS // ДО {{ free_limit }} БЕСПЛАТНО</span>
       <h2 class="section-title">
-        СПИСОК ОБЪЯВЛЕНИЙ (<span id="visibleListingsCount">{{ free_listings|length }}</span>{% if locked_listings %} + {{ locked_listings|length }} В PRO{% endif %})
+        ГОРЯЧИЕ ЗАЯВКИ АРЕНДАТОРОВ (<span id="visibleListingsCount">{{ free_leads|length }}</span>{% if locked_leads %} + {{ locked_leads|length }} В PRO{% endif %})
       </h2>
     </div>
-    <button class="btn btn-ghost" type="button" data-open-alert data-query="{{ selected_city or 'Все города РФ' }}">
-      <span class="live-dot"></span> TG-АЛЕРТЫ ПО ГОРОДУ
+    <button class="btn btn-ghost" type="button" data-open-alert data-query="Лиды: {{ selected_city or 'Все города' }}">
+      <span class="live-dot"></span> TG-АЛЕРТЫ ПО ЛИДАМ
     </button>
   </div>
 
   <div class="listings-grid" id="freeListingsGrid">
-    {% for post in free_listings %}
-      {% include "_post_card.html" %}
+    {% for lead in free_leads %}
+      {% include "_lead_card.html" %}
     {% endfor %}
   </div>
 </section>
 
-<!-- Locked Listings (21+) with Nothing OS Paywall -->
-{% if locked_listings %}
+<!-- Locked Leads (21+) with Nothing OS B2B Paywall -->
+{% if locked_leads %}
 <section class="paywall-section" id="paywallSection">
   <div class="section-head" style="margin-top:32px;">
     <div>
-      <span class="eyebrow" style="color:var(--red);">● PRO ARCHIVE // ОБЪЯВЛЕНИЯ #21 — #{{ listings|length }}</span>
-      <h2 class="section-title">ЕЩЁ {{ locked_listings|length }} ОБЪЯВЛЕНИЙ СКРЫТО В FREE-ТАРИФЕ</h2>
+      <span class="eyebrow" style="color:var(--red);">● PRO RADAR // ЛИДЫ #21 — #{{ leads|length }}</span>
+      <h2 class="section-title">ЕЩЁ {{ locked_leads|length }} РЕАЛЬНЫХ ЛИДОВ СКРЫТО В FREE-ТАРИФЕ</h2>
     </div>
-    <button class="btn btn-red" type="button" data-open-pro>ОТКРЫТЬ ЗА 290 ₽ →</button>
+    <button class="btn btn-red" type="button" data-open-pro>ОТКРЫТЬ ЗА 1 990 ₽/МЕС →</button>
   </div>
 
   <div class="locked-wrap" id="lockedWrap">
     <div class="listings-grid locked-grid" id="lockedListingsGrid">
-      {% for post in locked_listings %}
-        {% include "_post_card.html" %}
+      {% for lead in locked_leads %}
+        {% include "_lead_card.html" %}
       {% endfor %}
     </div>
 
     <div class="paywall-overlay" id="paywallOverlay">
       <div class="paywall-card">
-        <span class="eyebrow"><span class="live-dot"></span> БЕСПЛАТНЫЙ ЛИМИТ 20 ОБЪЯВЛЕНИЙ ИСЧЕРПАН</span>
+        <span class="eyebrow"><span class="live-dot"></span> БЕСПЛАТНЫЙ ЛИМИТ 20 ЛИДОВ ИСЧЕРПАН</span>
         <h3 class="font-dot" style="font-size:clamp(22px,2.8vw,30px);margin:12px 0 8px;">
-          ОТКРОЙ ЕЩЁ {{ locked_listings|length }} ВАРИАНТОВ И СВЕЖИЕ ПОСТЫ 24/7
+          ОТКРОЙ ЕЩЁ {{ locked_leads|length }} ГОРЯЧИХ КЛИЕНТОВ ИЗ THREADS
         </h3>
-        <p style="color:var(--text-muted);font-size:14px;margin:0 auto 20px;max-width:48ch;">
-          Одна подписка дешевле чашки кофе — и дешевле комиссии риэлтора в 150 раз. Доступ ко всем городам + мгновенные уведомления в Telegram.
+        <p style="color:var(--text-muted);font-size:14px;margin:0 auto 20px;max-width:50ch;">
+          1 закрытая сделка полностью окупает год подписки. Получай свежие заявки «сниму квартиру» в Telegram через 5–15 минут после публикации, пока конкуренты спят.
         </p>
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-red" type="button" data-open-pro style="padding:12px 24px;">
-            ПОДКЛЮЧИТЬ PRO · 290 ₽ / 7 ДНЕЙ →
+            ПОДКЛЮЧИТЬ PRO · 1 990 ₽ / МЕС →
           </button>
           <button class="btn" type="button" data-open-pro style="padding:12px 20px;">
-            490 ₽ / МЕСЯЦ
+            ВСЕ ГОРОДА · 3 990 ₽
           </button>
         </div>
       </div>
@@ -130,14 +150,14 @@
 </section>
 {% endif %}
 
-<!-- Compact SEO Directory Link Strip -->
+<!-- SEO Directory Link Strip -->
 <section>
   <div class="section-head">
     <div>
-      <span class="eyebrow">SEO ПОДБОРКИ // {{ stats.total_pages }} СТРАНИЦ</span>
-      <h2 class="section-title">ПОПУЛЯРНЫЕ ЗАПРОСЫ</h2>
+      <span class="eyebrow">SEO ТРАФИК // {{ stats.total_pages }} ПОСАДОЧНЫХ СТРАНИЦ</span>
+      <h2 class="section-title">СЕО-ХАБЫ ПОД ОРГАНИКУ</h2>
     </div>
-    <a href="/directory" class="btn">ВСЕ {{ stats.total_pages }} SEO-СТРАНИЦ →</a>
+    <a href="/directory" class="btn">ВСЕ {{ stats.total_pages }} СТРАНИЦ →</a>
   </div>
 
   <div class="seo-grid">

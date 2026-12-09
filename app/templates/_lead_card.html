@@ -1,0 +1,60 @@
+<article class="post-card"
+  data-city="{{ lead.city }}"
+  data-source="{{ lead.source }}"
+  data-agent="{{ lead.agent_friendly }}"
+  data-urgent="{{ lead.is_urgent }}"
+  data-text="{{ lead.text }} {{ lead.city }} {{ lead.author_username }} {{ lead.budget_display }}">
+  <div>
+    <div class="post-top">
+      <div class="post-author">
+        <div class="avatar-dot">{{ lead.author_username[0]|upper }}</div>
+        <div style="min-width:0;">
+          <div class="author-name">{{ lead.author_name }}</div>
+          <div class="author-handle">
+            {% if lead.source == 'vk' %}vk.com/{{ lead.author_username }}{% else %}@{{ lead.author_username }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+        <span class="badge" style="font-weight:600;color:var(--text);border-color:var(--border-strong);">
+          {{ 'VK' if lead.source == 'vk' else 'THREADS' }}
+        </span>
+        {% if lead.is_urgent %}
+          <span class="badge badge-owner">● СРОЧНО</span>
+        {% endif %}
+        {% if lead.agent_friendly %}
+          <span class="badge">АГЕНТАМ ОК</span>
+        {% else %}
+          <span class="badge">БЕЗ АГЕНТОВ</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="post-price-row" style="margin-top:14px;">
+      <div class="post-price" style="font-size:21px;">{{ lead.budget_display }}</div>
+      <div class="post-meta-city">
+        {{ lead.city }} · {{ lead.housing_type }}
+      </div>
+    </div>
+
+    <p class="post-text" style="margin-top:12px;">{{ lead.text }}</p>
+  </div>
+
+  <div>
+    <div class="post-tags" style="margin-bottom:12px;">
+      {% for t in lead.tags[:4] %}
+        <span class="tag-mini">{{ t }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="post-foot">
+      <div class="post-telemetry">
+        <span>{{ lead.time_ago }}</span>
+        {% if lead.replies %}<span>💬 {{ lead.replies }}</span>{% endif %}
+      </div>
+      <a class="post-link" href="{{ lead.url }}" target="_blank" rel="noopener noreferrer">
+        {{ 'НАПИСАТЬ В VK ↗' if lead.source == 'vk' else 'НАПИСАТЬ В THREADS ↗' }}
+      </a>
+    </div>
+  </div>
+</article>

@@ -14,7 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "data" / "rent_threads.db"
 FREE_LIMIT = 20
 
-app = FastAPI(title="RENT.THREADS // Nothing OS Rental Radar")
+app = FastAPI(title="LEAD.RENT // Радар горячих лидов на аренду")
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "app" / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 
@@ -67,15 +67,32 @@ def enrich_seo_page(row: sqlite3.Row) -> dict[str, Any]:
     return d
 
 
+def enrich_lead(row: sqlite3.Row) -> dict[str, Any]:
+    d = dict(row)
+    d["tags"] = json.loads(d.get("tags_json") or "[]")
+    d["time_ago"] = format_time_ago(d.get("posted_at") or "")
+    return d
+
+
 def get_global_stats(conn: sqlite3.Connection) -> dict[str, Any]:
     total_pages = conn.execute("SELECT COUNT(*) FROM seo_pages").fetchone()[0]
     total_ws = conn.execute("SELECT COALESCE(SUM(cluster_exact_ws), 0) FROM seo_pages").fetchone()[0]
     total_listings = conn.execute("SELECT COUNT(*) FROM listings").fetchone()[0]
+    total_leads = conn.execute("SELECT COUNT(*) FROM leads").fetchone()[0]
+    agent_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE agent_friendly = 1").fetchone()[0]
+    budget_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE has_budget = 1").fetchone()[0]
+    vk_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE source = 'vk'").fetchone()[0]
+    th_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE source = 'threads'").fetchone()[0]
     return {
         "total_pages": total_pages,
         "total_ws": total_ws,
         "wordstat_millions": f"{total_ws / 1_000_000:.1f}",
         "total_listings": total_listings,
+        "total_leads": total_leads,
+        "agent_leads": agent_leads,
+        "budget_leads": budget_leads,
+        "vk_leads": vk_leads,
+        "th_leads": th_leads,
     }
 
 
@@ -192,53 +209,65 @@ def build_json_ld(page: dict[str, Any], canonical_url: str, faqs: list[dict[str,
 
 
 @app.get("/", response_class=HTMLResponse)
-def home(request: Request, city: str = Query(default=""), owner_only: bool = Query(default=False)):
+def home(
+    request: Request,
+    city: str = Query(default=""),
+    source: str = Query(default=""),
+    agent_only: bool = Query(default=False),
+    budget_only: bool = Query(default=False),
+    urgent_only: bool = Query(default=False),
+):
     conn = get_db()
     stats = get_global_stats(conn)
 
     cities_rows = conn.execute(
-        "SELECT city, COUNT(*) as cnt FROM listings WHERE is_seeker = 0 AND city != 'Без гео (общий)' GROUP BY city ORDER BY cnt DESC"
+        "SELECT city, COUNT(*) as cnt FROM leads GROUP BY city ORDER BY (city LIKE 'РФ%') ASC, cnt DESC"
     ).fetchall()
     cities_with_counts = [(r["city"], r["cnt"]) for r in cities_rows]
 
-    where = ["is_seeker = 0"]
+    where = ["1 = 1"]
     params: list[Any] = []
     if city.strip():
         where.append("city = ?")
         params.append(city.strip())
-    if owner_only:
-        where.append("seller_type = 'owner'")
+    if source.strip() in ("vk", "threads"):
+        where.append("source = ?")
+        params.append(source.strip())
+    if agent_only:
+        where.append("agent_friendly = 1")
+    if budget_only:
+        where.append("has_budget = 1")
+    if urgent_only:
+        where.append("is_urgent = 1")
 
-    offer_rows = conn.execute(
-        f"SELECT * FROM listings WHERE {' AND '.join(where)} ORDER BY posted_at DESC",
+    lead_rows = conn.execute(
+        f"SELECT * FROM leads WHERE {' AND '.join(where)} ORDER BY posted_at DESC",
         params,
-    ).fetchall()
-    seeker_rows = conn.execute(
-        "SELECT * FROM listings WHERE is_seeker = 1 ORDER BY posted_at DESC LIMIT 6"
     ).fetchall()
     top_seo = conn.execute(
         "SELECT * FROM seo_pages ORDER BY cluster_exact_ws DESC LIMIT 9"
     ).fetchall()
     conn.close()
 
-    listings = [enrich_listing(r) for r in offer_rows]
-    free_listings = listings[:FREE_LIMIT]
-    locked_listings = listings[FREE_LIMIT:]
-    seekers = [enrich_listing(r) for r in seeker_rows]
+    leads = [enrich_lead(r) for r in lead_rows]
+    free_leads = leads[:FREE_LIMIT]
+    locked_leads = leads[FREE_LIMIT:]
 
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
             "stats": stats,
-            "listings": listings,
-            "free_listings": free_listings,
-            "locked_listings": locked_listings,
+            "leads": leads,
+            "free_leads": free_leads,
+            "locked_leads": locked_leads,
             "free_limit": FREE_LIMIT,
             "selected_city": city.strip(),
-            "owner_only": owner_only,
+            "selected_source": source.strip(),
+            "agent_only": agent_only,
+            "budget_only": budget_only,
+            "urgent_only": urgent_only,
             "cities_with_counts": cities_with_counts,
-            "seekers": seekers,
             "top_seo_pages": [dict(r) for r in top_seo],
         },
     )
@@ -361,6 +390,29 @@ def directory(
             "total_pages_num": total_pages_num,
         },
     )
+
+
+@app.get("/api/leads", response_class=JSONResponse)
+def api_leads(city: str = "", agent_only: bool = False, budget_only: bool = False, q: str = ""):
+    conn = get_db()
+    where = ["1 = 1"]
+    params: list[Any] = []
+    if city:
+        where.append("city = ?")
+        params.append(city)
+    if agent_only:
+        where.append("agent_friendly = 1")
+    if budget_only:
+        where.append("has_budget = 1")
+    if q:
+        where.append("LOWER(text) LIKE ?")
+        params.append(f"%{q.lower()}%")
+    rows = conn.execute(
+        f"SELECT * FROM leads WHERE {' AND '.join(where)} ORDER BY posted_at DESC LIMIT 100",
+        params,
+    ).fetchall()
+    conn.close()
+    return {"count": len(rows), "items": [enrich_lead(r) for r in rows]}
 
 
 @app.get("/api/listings", response_class=JSONResponse)

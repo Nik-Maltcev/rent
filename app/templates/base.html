@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}RENT.THREADS // Реальные квартиры от собственников из Threads{% endblock %}</title>
-  <meta name="description" content="{% block description %}Минималистичный радар реальных объявлений аренды квартир из Threads. Прямые контакты собственников без комиссий и фейков.{% endblock %}" />
+  <title>{% block title %}LEAD.RENT // Горячие лиды на аренду для риэлторов из Threads и VK{% endblock %}</title>
+  <meta name="description" content="{% block description %}leadrent.ru — радар горячих клиентов для риэлторов и агентств по России. Реальные заявки «сниму квартиру / ищу жильё» из Threads и ВКонтакте.{% endblock %}" />
   {% block head_extra %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,23 +16,24 @@
     <div class="container nav">
       <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-text">RENT.THREADS</span>
-        <span class="brand-sub">OS 1.0</span>
+        <span class="brand-text">LEAD.RENT</span>
+        <span class="brand-sub">leadrent.ru</span>
       </a>
 
       <nav class="nav-links" aria-label="Навигация">
-        <a href="/" class="nav-link {% if active_nav == 'home' %}active{% endif %}">LIVE ЛЕНТА</a>
-        <a href="/directory" class="nav-link {% if active_nav == 'directory' %}active{% endif %}">SEO КАТАЛОГ (1 500)</a>
-        <a href="/p/snyat-kvartiru-v-moskve" class="nav-link">МОСКВА</a>
-        <a href="/p/snyat-spb-kvartiru" class="nav-link">СПБ</a>
-        <a href="/p/snyat-kvartiru-posutochno-kazan" class="nav-link">КАЗАНЬ</a>
+        <a href="/" class="nav-link {% if active_nav == 'home' %}active{% endif %}">РАДАР РФ</a>
+        <a href="/?city=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" class="nav-link">МОСКВА</a>
+        <a href="/?city=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3" class="nav-link">СПБ</a>
+        <a href="/?city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C" class="nav-link">КАЗАНЬ</a>
+        <a href="/?city=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%B4%D0%B0%D1%80" class="nav-link">КРАСНОДАР</a>
+        <a href="/directory" class="nav-link {% if active_nav == 'directory' %}active{% endif %}">SEO (1 500)</a>
       </nav>
 
       <div class="nav-actions">
         <span class="pro-status-pill font-mono" id="proStatusBadge" style="display:none;">● PRO АКТИВЕН</span>
         <button class="theme-toggle" id="themeToggle" type="button" title="Переключить тему Light / Dark" aria-label="Переключить тему"></button>
         <button class="btn btn-red" type="button" data-open-pro>
-          PRO · 290 ₽
+          PRO · 1 990 ₽
         </button>
       </div>
     </div>
@@ -45,13 +46,13 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span class="font-dot" style="color:var(--text);font-size:15px;">RENT.THREADS</span>
-        <span style="margin-left:10px;">// Радар живых объявлений аренды из соцсетей</span>
+        <span class="font-dot" style="color:var(--text);font-size:15px;">LEAD.RENT</span>
+        <span style="margin-left:10px;">// leadrent.ru — Радар горячих лидов на аренду по РФ (Threads + VK)</span>
       </div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;">
         <a href="/directory">Каталог 1 500 SEO-страниц</a>
         <a href="/sitemap.xml">sitemap.xml</a>
-        <a href="/api/listings">JSON API</a>
+        <a href="/api/leads">JSON API</a>
       </div>
     </div>
   </footer>
@@ -82,38 +83,38 @@
   <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
     <div class="modal-card" style="max-width:520px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="eyebrow"><span class="live-dot"></span> RENT.THREADS // PRO ACCESS</span>
+        <span class="eyebrow"><span class="live-dot"></span> LEAD.RENT // PRO ACCESS</span>
         <button class="btn btn-ghost" id="closeProModal" type="button" style="padding:4px 10px;">✕</button>
       </div>
-      <h3 class="font-dot" id="proModalTitle" style="font-size:26px;margin:12px 0 6px;">БЕЗЛИМИТНЫЙ ДОСТУП</h3>
+      <h3 class="font-dot" id="proModalTitle" style="font-size:26px;margin:12px 0 6px;">B2B ДОСТУП К ЛИДАМ</h3>
       <p style="color:var(--text-muted);font-size:14px;margin:0 0 16px;">
-        Бесплатно открыты первые <strong>20 объявлений</strong>. С PRO-доступом открываются вся база по всем городам и мгновенные уведомления в Telegram.
+        Бесплатно открыты первые <strong>20 лидов</strong>. Одна закрытая сделка с такого арендатора окупает годовую подписку.
       </p>
 
       <div class="plan-grid">
-        <label class="plan-card active" data-plan="week">
-          <input type="radio" name="pro_plan" value="week" checked hidden />
-          <div class="font-mono" style="font-size:11px;color:var(--red);">НА ВРЕМЯ ПОИСКА</div>
-          <div class="font-dot" style="font-size:28px;margin:6px 0 2px;">290 ₽</div>
-          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">7 дней · все города</div>
+        <label class="plan-card active" data-plan="city">
+          <input type="radio" name="pro_plan" value="city" checked hidden />
+          <div class="font-mono" style="font-size:11px;color:var(--red);">ДЛЯ ЧАСТНОГО АГЕНТА</div>
+          <div class="font-dot" style="font-size:28px;margin:6px 0 2px;">1 990 ₽</div>
+          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">месяц · 1 город без лимита</div>
         </label>
-        <label class="plan-card" data-plan="month">
-          <input type="radio" name="pro_plan" value="month" hidden />
-          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">ВЫГОДНЕЕ</div>
-          <div class="font-dot" style="font-size:28px;margin:6px 0 2px;">490 ₽</div>
-          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">30 дней · + TG-алерты</div>
+        <label class="plan-card" data-plan="agency">
+          <input type="radio" name="pro_plan" value="agency" hidden />
+          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">АГЕНТСТВО / ВСЕ ГЕО</div>
+          <div class="font-dot" style="font-size:28px;margin:6px 0 2px;">3 990 ₽</div>
+          <div class="font-mono" style="font-size:11px;color:var(--text-muted);">месяц · все города + TG-бот</div>
         </label>
       </div>
 
       <ul class="check-list" style="margin:14px 0 18px;">
-        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">01</span><span>Снимает лимит 20 объявлений по Москве, СПб, Казани, Краснодару и ещё 55+ городам</span></li>
-        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">02</span><span>Прямые ссылки на посты и профили собственников в Threads без комиссий</span></li>
-        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">03</span><span>Мгновенные Telegram-уведомления о новых квартирах по твоему фильтру</span></li>
+        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">01</span><span>Снимает лимит 20 лидов: полный поток заявок «сниму / ищу квартиру» (150–250/день)</span></li>
+        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">02</span><span>Мгновенные Telegram-алерты через 5–15 мин после поста — пишите клиенту первым</span></li>
+        <li style="padding:9px 12px;font-size:13px;"><span class="step-num">03</span><span>Фильтр «Открыты агентам», «С бюджетом» и «Срочно» + выгрузка по API</span></li>
       </ul>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-red" id="activateProDemo" type="button" style="flex:1;padding:13px;">
-          ОТКРЫТЬ ВСЕ ОБЪЯВЛЕНИЯ (ДЕМО PRO) →
+          ОТКРЫТЬ ВСЕ ЛИДЫ (ДЕМО PRO) →
         </button>
       </div>
       <p id="proDemoNote" class="font-mono" style="font-size:11px;color:var(--text-muted);margin:10px 0 0;text-align:center;">
